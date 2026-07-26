@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Eye, Code2, Cpu, Terminal } from 'lucide-react';
+import { Eye, Code2, Cpu, Terminal, Menu, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 import FadeIn from './FadeIn';
 
 const NAV_LINKS = [
@@ -16,6 +17,7 @@ const HeroSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [activeSection, setActiveSection] = useState('home');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Active navigation section highlight while scrolling
   useEffect(() => {
@@ -163,8 +165,9 @@ const HeroSection = () => {
               Vivek<span className="text-[#B600A8]">.</span>
             </a>
 
-            <div className="flex items-center gap-6 sm:gap-10 md:gap-14">
-              <ul className="flex flex-wrap items-center gap-4 sm:gap-6 md:gap-8 font-medium text-xs sm:text-sm uppercase tracking-[0.18em] text-[#D7E2EA]/80">
+            {/* Desktop Navigation Links (hidden on mobile, visible on md screens) */}
+            <div className="hidden md:flex items-center gap-8 lg:gap-12">
+              <ul className="flex items-center gap-6 lg:gap-8 font-medium text-xs lg:text-sm uppercase tracking-[0.18em] text-[#D7E2EA]/80">
                 {NAV_LINKS.map((link) => {
                   const targetId = link.href.replace('#', '');
                   const isActive = activeSection === targetId;
@@ -189,16 +192,70 @@ const HeroSection = () => {
 
               <a
                 href="mailto:vivekvicky544957@gmail.com"
-                className="hidden sm:inline-flex items-center rounded-full border border-[#D7E2EA]/30 bg-[#D7E2EA]/10 px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-[#D7E2EA] hover:bg-[#D7E2EA]/20 transition-all hover:scale-105"
+                className="inline-flex items-center rounded-full border border-[#D7E2EA]/30 bg-[#D7E2EA]/10 px-5 py-2 text-xs font-semibold uppercase tracking-widest text-[#D7E2EA] hover:bg-[#D7E2EA]/20 transition-all hover:scale-105"
               >
                 Email me
               </a>
             </div>
+
+            {/* Mobile Hamburger Menu Toggle Button (visible on mobile only) */}
+            <button
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="md:hidden flex items-center justify-center p-2.5 rounded-xl border border-[#D7E2EA]/20 bg-[#141418] text-[#D7E2EA] hover:text-white hover:border-[#B600A8] transition-all"
+              aria-label="Toggle Navigation Menu"
+            >
+              {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
           </div>
         </FadeIn>
 
+        {/* Mobile Animated Dropdown Navigation Drawer */}
+        <AnimatePresence>
+          {mobileMenuOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.3 }}
+              className="md:hidden z-50 overflow-hidden bg-[#0C0C0C]/95 border-b border-[#B600A8]/30 backdrop-blur-2xl px-6 py-6"
+            >
+              <ul className="flex flex-col gap-4 font-semibold text-sm uppercase tracking-[0.2em] text-[#D7E2EA]">
+                {NAV_LINKS.map((link) => {
+                  const targetId = link.href.replace('#', '');
+                  const isActive = activeSection === targetId;
+
+                  return (
+                    <li key={link.label}>
+                      <a
+                        href={link.href}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`flex items-center justify-between py-2 border-b border-[#D7E2EA]/10 transition-colors ${
+                          isActive ? 'text-[#B600A8] font-bold' : 'text-[#D7E2EA]/80'
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        {isActive && <span className="h-2 w-2 rounded-full bg-[#B600A8]" />}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="mt-6 pt-2">
+                <a
+                  href="mailto:vivekvicky544957@gmail.com"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex w-full items-center justify-center rounded-full border border-[#B600A8] bg-[#B600A8]/20 px-6 py-3 text-xs font-bold uppercase tracking-widest text-white hover:bg-[#B600A8]"
+                >
+                  Email me
+                </a>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         {/* Main Hero Body */}
-        <div className="flex-1 flex items-center justify-center py-12 md:py-16">
+        <div className="flex-1 flex items-center justify-center py-10 md:py-16">
           <div className="max-w-7xl mx-auto px-6 md:px-12 w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
             
             {/* Left Column: Text, Specialized Tech Pills & Action Buttons */}
